@@ -1,0 +1,1715 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Labirinto do Sabor - Cardápio Digital Mobile</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            /* Tema Claro (Amanhecer) */
+            --light-bg: #f9f5eb;
+            --light-card: #ffffff;
+            --light-text: #333333;
+            --light-subtext: #666666;
+            --light-header: #1a1a2e;
+            --light-shadow: rgba(0, 0, 0, 0.1);
+            --light-overlay: rgba(255, 255, 255, 0.92);
+            --light-page-bg: #f9f5eb;
+            
+            /* Tema Escuro (Anoitecer) */
+            --dark-bg: #1a1a2e;
+            --dark-card: #16213e;
+            --dark-text: #f0f0f0;
+            --dark-subtext: #cccccc;
+            --dark-header: #d4af37;
+            --dark-shadow: rgba(0, 0, 0, 0.3);
+            --dark-overlay: rgba(26, 26, 46, 0.95);
+            --dark-page-bg: #1a1a2e;
+            
+            /* Cores principais (constantes) */
+            --primary-gold: #d4af37;
+            --secondary-gold: #b8860b;
+            --accent-color: #ff6b6b;
+            
+            /* Variáveis atuais */
+            --bg-color: var(--dark-bg);
+            --card-color: var(--dark-card);
+            --text-color: var(--dark-text);
+            --subtext-color: var(--dark-subtext);
+            --header-color: var(--dark-header);
+            --shadow-color: var(--dark-shadow);
+            --overlay-color: var(--dark-overlay);
+            --page-bg: var(--dark-page-bg);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background-color 0.5s ease, color 0.3s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        html {
+            height: 100%;
+            overflow-x: hidden;
+        }
+        
+        body {
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px;
+            position: relative;
+            background-color: var(--bg-color);
+            overflow-x: hidden;
+            touch-action: pan-y;
+            padding-bottom: 20px; /* Adicionado para subir a interface */
+        }
+        
+        /* Detectar desktop vs mobile */
+        @media (min-width: 768px) {
+            body::after {
+                content: 'desktop';
+                display: none;
+            }
+        }
+        
+        /* Fundo com duas camadas para efeito fade */
+        .background-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            opacity: 0.15;
+            z-index: -1;
+            transition: opacity 1s ease;
+        }
+        
+        #bg-light {
+            opacity: 0;
+        }
+        
+        #bg-dark {
+            opacity: 0.15;
+        }
+        
+        body.light-theme #bg-light {
+            opacity: 0.15;
+        }
+        
+        body.light-theme #bg-dark {
+            opacity: 0;
+        }
+        
+        .theme-toggle {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            z-index: 1000;
+            background: linear-gradient(to right, var(--primary-gold), var(--secondary-gold));
+            color: #1a1a2e;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            box-shadow: 0 3px 10px rgba(212, 175, 55, 0.4);
+            transition: all 0.3s;
+        }
+        
+        .theme-toggle:hover {
+            transform: rotate(30deg) scale(1.1);
+            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.6);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 15px;
+            width: 100%;
+            padding-top: 5px;
+        }
+        
+        .logo-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 15px;
+            width: 100%;
+        }
+        
+        .restaurant-logo {
+            max-width: 100%;
+            height: auto;
+            max-height: 180px; /* Aumentado de 120px para 180px */
+            object-fit: contain;
+            filter: drop-shadow(0 0 15px rgba(212, 175, 55, 0.7));
+        }
+        
+        .restaurant-subtitle {
+            color: #f8f8f8;
+            font-size: clamp(1.3rem, 5vw, 1.8rem);
+            margin-bottom: 15px;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.7);
+            letter-spacing: 1px;
+            font-weight: 600;
+            text-transform: uppercase;
+            background: linear-gradient(to right, var(--primary-gold), var(--secondary-gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            padding: 0 15px;
+            line-height: 1.2;
+        }
+        
+        .instructions {
+            background-color: rgba(26, 26, 46, 0.8);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 15px;
+            color: #f8f8f8;
+            width: 100%;
+            max-width: 100%;
+            text-align: center;
+            border-left: 4px solid var(--primary-gold);
+            backdrop-filter: blur(5px);
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+        
+        .instructions i {
+            color: var(--primary-gold);
+            margin-right: 8px;
+        }
+        
+        .flipbook-container {
+            width: 100%;
+            max-width: 100%;
+            height: calc(100vh - 380px); /* Ajustado para acomodar logo maior */
+            min-height: 450px;
+            perspective: 1200px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .flipbook {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+            box-shadow: 0 10px 25px var(--shadow-color);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .page {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            background-color: var(--overlay-color);
+            border-radius: 10px;
+            overflow: hidden;
+            display: none;
+            padding: 20px 15px;
+            transform-origin: left center;
+            transform-style: preserve-3d;
+            backface-visibility: hidden;
+            backdrop-filter: blur(3px);
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        .page-number {
+            position: absolute;
+            bottom: 10px;
+            right: 15px;
+            color: var(--subtext-color);
+            font-size: 0.8rem;
+        }
+        
+        .page-header {
+            color: var(--secondary-gold);
+            border-bottom: 2px solid var(--primary-gold);
+            padding-bottom: 8px;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+        }
+        
+        .page-days {
+            font-size: 0.8rem;
+            color: var(--accent-color);
+            font-weight: 600;
+            background-color: rgba(255, 107, 107, 0.1);
+            padding: 4px 10px;
+            border-radius: 15px;
+            align-self: flex-start;
+        }
+        
+        .menu-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            height: calc(100% - 80px);
+            overflow-y: auto;
+            padding-right: 5px;
+            padding-bottom: 10px;
+        }
+        
+        /* DESKTOP: Dois produtos por linha */
+        @media (min-width: 768px) {
+            .menu-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 20px;
+            }
+            
+            .flipbook-container {
+                max-width: 900px;
+                height: 600px;
+                min-height: 600px;
+            }
+            
+            .menu-item {
+                min-height: 280px;
+            }
+            
+            .item-image {
+                height: 170px;
+            }
+            
+            .header {
+                max-width: 900px;
+                margin-left: auto;
+                margin-right: auto;
+            }
+            
+            .flipbook {
+                max-width: 900px;
+                margin: 0 auto;
+            }
+            
+            .navigation {
+                max-width: 900px;
+            }
+            
+            .footer {
+                max-width: 900px;
+                margin-left: auto;
+                margin-right: auto;
+            }
+            
+            .restaurant-logo {
+                max-height: 200px; /* Aumentado de 150px para 200px */
+            }
+        }
+        
+        .menu-item {
+            background-color: var(--card-color);
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 4px 10px var(--shadow-color);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border-left: 4px solid var(--primary-gold);
+            display: flex;
+            flex-direction: column;
+            min-height: 240px;
+            cursor: pointer;
+        }
+        
+        .menu-item:active {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px var(--shadow-color);
+        }
+        
+        .item-name {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--text-color);
+            margin-bottom: 8px;
+            min-height: auto;
+            display: flex;
+            align-items: center;
+            line-height: 1.3;
+        }
+        
+        .item-details {
+            color: var(--subtext-color);
+            font-size: 0.85rem;
+            margin-bottom: 10px;
+            flex-grow: 1;
+            line-height: 1.4;
+        }
+        
+        .item-price {
+            color: var(--secondary-gold);
+            font-weight: bold;
+            font-size: 1.3rem;
+            text-align: right;
+            margin-top: auto;
+        }
+        
+        .item-image {
+            width: 100%;
+            height: 160px;
+            background-color: #2a2a3e;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .item-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s;
+        }
+        
+        .menu-item:active .item-image img {
+            transform: scale(1.05);
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+        
+        .nav-btn {
+            background: linear-gradient(to right, var(--primary-gold), var(--secondary-gold));
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4);
+            flex: 1;
+            max-width: 160px;
+            font-size: 0.95rem;
+        }
+        
+        .nav-btn:active {
+            background: linear-gradient(to right, var(--secondary-gold), #9c6d0a);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.6);
+        }
+        
+        .nav-btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+            opacity: 0.6;
+        }
+        
+        .page-indicators {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .page-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #666;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .page-indicator.active {
+            background-color: var(--primary-gold);
+            transform: scale(1.2);
+        }
+        
+        .footer {
+            margin-top: 15px;
+            text-align: center;
+            color: #f8f8f8;
+            padding: 15px;
+            width: 100%;
+            border-top: 1px solid rgba(255,255,255,0.2);
+            background-color: rgba(26, 26, 46, 0.8);
+            border-radius: 10px;
+            backdrop-filter: blur(5px);
+        }
+        
+        .footer-text {
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            line-height: 1.3;
+        }
+        
+        .rights {
+            color: var(--primary-gold);
+            font-weight: bold;
+            margin-top: 8px;
+            font-size: 0.8rem;
+        }
+        
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .action-btn {
+            background: linear-gradient(to right, var(--primary-gold), var(--secondary-gold));
+            color: #1a1a2e;
+            border: 2px solid var(--primary-gold);
+            padding: 14px 20px;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s;
+            width: 100%;
+            max-width: 300px;
+            font-size: 0.95rem;
+        }
+        
+        .action-btn:active {
+            background: linear-gradient(to right, #1a1a2e, #16213e);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.4);
+        }
+        
+        /* Estilos para a página de capa */
+        .cover-page {
+            background: linear-gradient(to bottom right, rgba(26, 26, 46, 0.9), rgba(22, 33, 62, 0.9));
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            backdrop-filter: blur(5px);
+            padding: 30px 20px;
+        }
+        
+        .welcome-message {
+            margin-bottom: 30px;
+            text-align: center;
+            max-width: 90%;
+        }
+        
+        .welcome-title {
+            font-size: clamp(1.8rem, 6vw, 2.5rem);
+            color: var(--primary-gold);
+            margin-bottom: 15px;
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+            font-weight: 700;
+            line-height: 1.2;
+        }
+        
+        .welcome-subtitle {
+            font-size: clamp(1.1rem, 4vw, 1.5rem);
+            color: #f0f0f0;
+            margin-bottom: 20px;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+        
+        .welcome-text {
+            font-size: 1rem;
+            color: #cccccc;
+            line-height: 1.6;
+            margin-top: 15px;
+            padding: 15px;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            border-left: 3px solid var(--primary-gold);
+            border-right: 3px solid var(--primary-gold);
+        }
+        
+        .image-disclaimer {
+            color: #ff6b6b;
+            font-weight: bold;
+            margin-top: 15px;
+            font-size: 0.9rem;
+            text-align: center;
+            background-color: rgba(255, 107, 107, 0.1);
+            padding: 8px;
+            border-radius: 8px;
+        }
+        
+        /* Barra de rolagem personalizada */
+        .menu-grid::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .menu-grid::-webkit-scrollbar-track {
+            background: #2a2a3e;
+            border-radius: 10px;
+        }
+        
+        .menu-grid::-webkit-scrollbar-thumb {
+            background: var(--primary-gold);
+            border-radius: 10px;
+        }
+        
+        .menu-grid::-webkit-scrollbar-thumb:hover {
+            background: var(--secondary-gold);
+        }
+        
+        /* Efeito de transição de tema */
+        .theme-transition {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0;
+            transition: opacity 1s;
+        }
+        
+        .sunrise {
+            background: linear-gradient(to bottom, rgba(255, 204, 102, 0.8), rgba(255, 229, 153, 0.6), rgba(255, 255, 255, 0));
+        }
+        
+        .sunset {
+            background: linear-gradient(to bottom, rgba(26, 26, 46, 0.9), rgba(52, 52, 82, 0.7), rgba(26, 26, 46, 0));
+        }
+        
+        /* Menu rápido de categorias para mobile */
+        .category-menu {
+            display: flex;
+            overflow-x: auto;
+            gap: 10px;
+            margin-bottom: 15px;
+            width: 100%;
+            padding-bottom: 5px;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .category-btn {
+            background-color: var(--card-color);
+            color: var(--text-color);
+            border: 1px solid var(--primary-gold);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .category-btn.active {
+            background: linear-gradient(to right, var(--primary-gold), var(--secondary-gold));
+            color: #1a1a2e;
+            font-weight: bold;
+        }
+        
+        .category-btn:active {
+            transform: scale(0.98);
+        }
+        
+        /* Ajustes para tema claro */
+        body.light-theme .category-btn {
+            background-color: var(--light-card);
+            color: var(--light-text);
+        }
+        
+        body.light-theme .category-btn.active {
+            color: #1a1a2e;
+        }
+        
+        /* Mensagem de swipe para mobile */
+        .swipe-hint {
+            text-align: center;
+            color: var(--subtext-color);
+            font-size: 0.8rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+        
+        /* Melhorias para telas muito pequenas */
+        @media (max-width: 350px) {
+            .restaurant-logo {
+                max-height: 150px; /* Ajustado para telas pequenas */
+            }
+            
+            .flipbook-container {
+                height: calc(100vh - 400px); /* Ajustado */
+                min-height: 400px;
+            }
+            
+            .menu-item {
+                min-height: 220px;
+            }
+            
+            .item-image {
+                height: 140px;
+            }
+            
+            .welcome-title {
+                font-size: 1.5rem;
+            }
+            
+            .welcome-subtitle {
+                font-size: 1rem;
+            }
+        }
+        
+        /* Tema Escuro (padrão) */
+        body {
+            --bg-color: var(--dark-bg);
+            --card-color: var(--dark-card);
+            --text-color: var(--dark-text);
+            --subtext-color: var(--dark-subtext);
+            --header-color: var(--dark-header);
+            --shadow-color: var(--dark-shadow);
+            --overlay-color: var(--dark-overlay);
+            --page-bg: var(--dark-page-bg);
+        }
+        
+        body.light-theme {
+            --bg-color: var(--light-bg);
+            --card-color: var(--light-card);
+            --text-color: var(--light-text);
+            --subtext-color: var(--light-subtext);
+            --header-color: var(--light-header);
+            --shadow-color: var(--light-shadow);
+            --overlay-color: var(--light-overlay);
+            --page-bg: var(--light-page-bg);
+        }
+        
+        body.light-theme .footer {
+            background-color: rgba(26, 26, 46, 0.8);
+        }
+        
+        body.light-theme .instructions {
+            background-color: rgba(26, 26, 46, 0.8);
+        }
+        
+        body.light-theme .action-btn {
+            background: linear-gradient(to right, #1a1a2e, #16213e);
+            color: white;
+        }
+        
+        body.light-theme .action-btn:active {
+            background: linear-gradient(to right, var(--primary-gold), var(--secondary-gold));
+            color: #1a1a2e;
+        }
+        
+        body.light-theme .menu-grid::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        body .menu-grid::-webkit-scrollbar-track {
+            background: #2a2a3e;
+        }
+        
+        /* Ajuste para logo no tema claro */
+        body.light-theme .restaurant-logo {
+            filter: drop-shadow(0 0 5px rgba(0, 0, 0, 0.5)) brightness(0.9);
+        }
+        
+        /* Melhorias para orientação paisagem */
+        @media (orientation: landscape) and (max-height: 600px) {
+            .flipbook-container {
+                height: 65vh;
+                min-height: 350px;
+            }
+            
+            .restaurant-logo {
+                max-height: 120px;
+            }
+            
+            .header {
+                margin-bottom: 10px;
+            }
+            
+            .menu-item {
+                min-height: 200px;
+            }
+            
+            .item-image {
+                height: 120px;
+            }
+            
+            .welcome-title {
+                font-size: 1.8rem;
+            }
+            
+            .welcome-subtitle {
+                font-size: 1.2rem;
+            }
+        }
+        
+        /* Prevenir zoom em inputs em iOS */
+        input, select, textarea {
+            font-size: 16px !important;
+        }
+        
+        /* Melhorar toque em iOS */
+        button, .menu-item, .category-btn {
+            -webkit-touch-callout: none;
+        }
+        
+        /* Ajustes gerais para desktop */
+        @media (min-width: 768px) {
+            body {
+                padding-top: 30px;
+                justify-content: flex-start;
+            }
+            
+            .theme-toggle {
+                top: 20px;
+                right: 20px;
+                width: 50px;
+                height: 50px;
+                font-size: 1.2rem;
+            }
+            
+            .logo-container {
+                margin-bottom: 20px;
+            }
+            
+            .page-header {
+                font-size: 1.8rem;
+            }
+            
+            .item-name {
+                font-size: 1.2rem;
+            }
+            
+            .item-details {
+                font-size: 0.95rem;
+            }
+            
+            .nav-btn {
+                padding: 16px 25px;
+                max-width: 180px;
+                font-size: 1rem;
+            }
+            
+            .action-btn {
+                max-width: 350px;
+                padding: 16px 25px;
+                font-size: 1rem;
+            }
+            
+            .welcome-title {
+                font-size: 3rem;
+            }
+            
+            .welcome-subtitle {
+                font-size: 1.8rem;
+            }
+            
+            .welcome-text {
+                font-size: 1.1rem;
+                max-width: 80%;
+            }
+        }
+    </style>
+</head>
+<body class="dark-theme">
+    <!-- Camadas de fundo para efeito fade -->
+    <div class="background-layer" id="bg-light"></div>
+    <div class="background-layer" id="bg-dark"></div>
+    
+    <button class="theme-toggle" id="theme-toggle" title="Alternar para tema claro (Amanhecer)">
+        <i class="fas fa-moon"></i>
+    </button>
+    
+    <div class="theme-transition" id="theme-transition"></div>
+    
+    <div class="header">
+        <div class="logo-container">
+            <!-- NOVA LOGO AQUI -->
+            <img src="https://i.ibb.co/x8CPFZSZ/1000020058-removebg-preview.png" alt="Labirinto do Sabor" class="restaurant-logo">
+        </div>
+        
+        <div class="instructions">
+            <p><i class="fas fa-info-circle"></i>Arraste para os lados ou use os botões para navegar. Toque nos itens para ver detalhes.</p>
+        </div>
+        
+        <div class="swipe-hint">
+            <i class="fas fa-arrow-left"></i>
+            <span>Deslize para navegar</span>
+            <i class="fas fa-arrow-right"></i>
+        </div>
+        
+        <!-- Menu rápido de categorias para mobile -->
+        <div class="category-menu" id="category-menu">
+            <!-- Categorias serão inseridas via JavaScript -->
+        </div>
+    </div>
+    
+    <div class="flipbook-container">
+        <div class="flipbook" id="flipbook">
+            <!-- Página 1 - Capa -->
+            <div class="page active cover-page" id="page1">
+                <div class="welcome-message">
+                    <h1 class="welcome-title">Bem-vindo ao</h1>
+                    <h2 class="welcome-subtitle">Labirinto do Sabor</h2>
+                    <div class="welcome-text">
+                        <p><strong>Cardápio Interativo</strong></p>
+                        <p style="margin-top: 10px;">Se perca em uma experiência gastronômica única, onde cada escolha leva a uma nova descoberta de sabores.</p>
+                        <p style="margin-top: 10px; font-style: italic;">Deslize para começar sua jornada pelos nossos petiscos e drinks especiais.</p>
+                    </div>
+                </div>
+                <div class="image-disclaimer">
+                    <i class="fas fa-camera"></i> As imagens são meramente ilustrativas
+                </div>
+                <div class="page-number">1</div>
+            </div>
+            
+            <!-- Página 2 - Porções e Tira Gosto -->
+            <div class="page" id="page2">
+                <h2 class="page-header">
+                    Porções e Tira Gosto
+                    <span class="page-days">Todos os dias</span>
+                </h2>
+                <div class="menu-grid" id="portions-tira-gosto-grid">
+                    <!-- Itens de porções e tira gosto serão inseridos aqui via JavaScript -->
+                </div>
+                <div class="page-number">2</div>
+            </div>
+            
+            <!-- Página 3 - Batatas Recheadas -->
+            <div class="page" id="page3">
+                <h2 class="page-header">
+                    Batatas Recheadas
+                    <span class="page-days">Todos os dias</span>
+                </h2>
+                <div class="menu-grid" id="batata-recheada-grid">
+                    <!-- Itens de batatas recheadas serão inseridos aqui via JavaScript -->
+                </div>
+                <div class="page-number">3</div>
+            </div>
+            
+            <!-- Página 4 - Espetos -->
+            <div class="page" id="page4">
+                <h2 class="page-header">
+                    Espetos
+                    <span class="page-days">Sexta, Sábado, Domingo e Feriados</span>
+                </h2>
+                <div class="menu-grid" id="espetos-grid">
+                    <!-- Itens de espetos serão inseridos aqui via JavaScript -->
+                </div>
+                <div class="page-number">4</div>
+            </div>
+            
+            <!-- Página 5 - Drinks e Bebidas -->
+            <div class="page" id="page5">
+                <h2 class="page-header">
+                    Drinks e Bebidas
+                    <span class="page-days">Todos os dias</span>
+                </h2>
+                <div class="menu-grid" id="drinks-bebidas-grid">
+                    <!-- Itens de drinks e bebidas serão inseridos aqui via JavaScript -->
+                </div>
+                <div class="page-number">5</div>
+            </div>
+            
+            <!-- Página 6 - Mini Pizza, Pastel e Combo Kids -->
+            <div class="page" id="page6">
+                <h2 class="page-header">
+                    Mini Pizza, Pastel e Combo Kids
+                    <span class="page-days">Todos os dias</span>
+                </h2>
+                <div class="menu-grid" id="pizza-pastel-combo-grid">
+                    <!-- Itens de mini pizza, pastel e combo kids serão inseridos aqui via JavaScript -->
+                </div>
+                <div class="page-number">6</div>
+            </div>
+            
+            <!-- Página 7 - Acompanhamentos -->
+            <div class="page" id="page7">
+                <h2 class="page-header">
+                    Acompanhamentos
+                    <span class="page-days">Todos os dias</span>
+                </h2>
+                <div class="menu-grid" id="acompanhamentos-grid">
+                    <!-- Itens de acompanhamentos serão inseridos aqui via JavaScript -->
+                </div>
+                <div class="page-number">7</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="page-indicators" id="page-indicators">
+        <!-- Os indicadores de página serão gerados via JavaScript -->
+    </div>
+    
+    <div class="navigation">
+        <button class="nav-btn" id="prev-btn">
+            <i class="fas fa-chevron-left"></i> Anterior
+        </button>
+        <button class="nav-btn" id="next-btn">
+            Próximo <i class="fas fa-chevron-right"></i>
+        </button>
+    </div>
+    
+    <div class="footer">
+        <p class="footer-text">Labirinto do Sabor - Drinks & Petiscaria | Cardápio Digital Interativo</p>
+        <p class="footer-text"><i class="fas fa-camera"></i> Imagens meramente ilustrativas</p>
+        <p class="rights">Direitos reservados para RKTEC TECNOLOGIA LTDA.</p>
+        <div class="action-buttons">
+            <button class="action-btn" id="whatsapp-btn">
+                <i class="fab fa-whatsapp"></i> Fazer Pedido via WhatsApp
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Mapeamento CORRETO de todas as imagens para produtos específicos
+        const productImages = {
+            // Porções
+            "Tiras de Frango Empanado 400g": "https://i.ibb.co/nqJC6hp9/tiras-de-frango-1.jpg",
+            "Filé de Tilápia 500g": "https://i.ibb.co/RkXpvnhW/tilapia.jpg",
+            "Chips de Tilápia 400g": "https://i.ibb.co/T3bK3hY/chips-tilapia.jpg",
+            "Tilápia com Provolone 400g": "https://i.ibb.co/20ddJ1wx/tilapia-provolone.jpg",
+            "Costelinha de Pacu 500g": "https://i.ibb.co/7dybXsRw/costelinha-de-pacu.jpg",
+            "Calabresa Acebolada 400g": "https://i.ibb.co/tTYF04DD/Calabresa-Acebolada.jpg",
+            "Salame 80g": "https://i.ibb.co/Cs4Wn9QB/salame.jpg",
+            "Tábua de Frios 650g": "https://i.ibb.co/B5ZtsKq3/taboa-de-frios.webp",
+            "Fritas 500g": "https://i.ibb.co/0yB2YfKD/fritas.jpg",
+            "Fritas Bacon Cheddar 500g": "https://i.ibb.co/fdyjzffj/fritas-chedar-e-bacon.jpg",
+            
+            // Tira Gosto
+            "Amendoim (porção 1 xícara)": "https://i.ibb.co/zV94TksN/amendoim.webp",
+            "Ovos de Codorna (porção 1 xícara)": "https://i.ibb.co/hxTrN1NN/Ovo-codorna.webp",
+            
+            // Batatas Recheadas
+            "Batata Recheada - Bolonhesa": "https://i.ibb.co/gMHshgz7/batata-recheada-bolonhesa.jpg",
+            "Batata Recheada - Doritos": "https://i.ibb.co/S74Nm0Ym/batata-recheada-doritos.jpg",
+            "Batata Recheada - Brócolis com Queijo": "https://i.ibb.co/prhr9JDj/batata-recheada-brocolis.jpg",
+            "Batata Recheada - Strogonoff de Frango": "https://i.ibb.co/ym7XNKG8/batata-recheada-com-strogonoff.jpg",
+            "Batata Recheada - Presunto e Queijo": "https://i.ibb.co/XkWd8zDf/batata-recheada-presunto-e-queijo.webp",
+            "Batata Recheada - Queijo": "https://i.ibb.co/1GJxm0Lb/btata-recheada-queijo.jpg",
+            
+            // Espetos Tradicionais
+            "Espeto de Carne": "https://i.ibb.co/r2Bjgkch/espeto-de-carne.webp",
+            "Espeto de Carne com Legumes": "https://i.ibb.co/tpQ8fZQz/espeto-carne-com-legumes.webp",
+            "Espeto de Frango": "https://i.ibb.co/hx1PBVxP/espeto-de-frango.jpg",
+            "Espeto de Kafta": "https://i.ibb.co/rRTy88BX/espeto-de-kafta.webp",
+            "Espeto de Linguiça": "https://i.ibb.co/84K6DXKN/espeto-de-lingui-a.jpg",
+            "Espeto de Pão de Alho": "https://i.ibb.co/j9SyyWLv/espetio-pao-de-alho.jpg",
+            
+            // Espetos Especiais
+            "Espeto de Provolone à Milanesa": "https://i.ibb.co/gLGJRsY8/espeto-provolone-a-milanesa.jpg",
+            "Espeto Romeu e Julieta": "https://i.ibb.co/8gZjB1d6/espeto-riomeu-e-julieta.jpg",
+            "Espeto de Camarão": "https://i.ibb.co/kgbWJzkJ/espeto-camarao.jpg",
+            "Espeto de Medalhão de Palmito": "https://i.ibb.co/qLp3qvp6/medalhao-de-palmito.png",
+            "Espeto de Pão de Alho com Cheddar e Bacon": "https://i.ibb.co/DHXHN9gf/pao-de-alho-chedar-bacon.jpg",
+            "Espeto de Queijo Coalho": "https://i.ibb.co/ycxkFjpz/espeto-queijo-coalho.webp",
+            "Espeto de Cupim com Queijo": "https://i.ibb.co/ymbMztTd/espeto-cupim-com-queijo.jpg",
+            
+            // Drinks
+            "Batida de Vinho 500ml": "https://i.ibb.co/XZnRhTJD/batida-de-morango-com-vinho.jpg",
+            "Batida sem Álcool 500ml": "https://i.ibb.co/FLGNCzCs/batida-sem-alcool.jpg",
+            "Batida de Cerveja 500ml": "https://i.ibb.co/4w5pJG8k/batida-de-cerveja.jpg",
+            "Caipirinha de Cachaça 500ml": "https://i.ibb.co/N6GjfV34/caipirinha-de-limao.png",
+            "Caipirinha de Vodka 500ml": "https://i.ibb.co/YFdDPRp1/caipirinha-de-abacaxi.webp",
+            "Saquerita 500ml": "https://i.ibb.co/cKwtr1QY/caipirinha-de-maracuja.png",
+            "Caipirinha Cremosa de Cachaça 500ml": "https://i.ibb.co/7dsNcnm2/caipirinha-cremosa-de-cacha-a.jpg", // CORRIGIDA
+            "Caipirinha Cremosa de Vodka 500ml": "https://i.ibb.co/V0P0SzMr/caipirinha-cremosa.jpg",
+            
+            // Bebidas
+            "Brahma Lata 350ml": "https://i.ibb.co/FRH6bjw/brahma-lata.jpg",
+            "Amstel Lata 350ml": "https://i.ibb.co/hF02pKc1/amstel-lata.jpg",
+            "Boa Lata 350ml": "https://i.ibb.co/HpP0YVmD/boa-lata.webp",
+            "Heineken Lata 350ml": "https://i.ibb.co/3y2FwZ7Z/heineken-lata.jpg", // CORRIGIDA
+            "Refrigerante Lata 350ml": "https://i.ibb.co/gH4KtrQ/refri-lata.jpg",
+            "Suco Natural de Laranja 500ml": "https://i.ibb.co/qFMGqw1M/suco-de-laranja.jpg",
+            "Suco Natural de Maracujá 500ml": "https://i.ibb.co/6M1vwYc/suco-de-maracuja.webp",
+            "Água com ou sem gás 500ml": "https://i.ibb.co/6f7yccH/agua-com-e-sem-gas.jpg",
+            "Energético Monster Lata": "https://i.ibb.co/G38p5Vpd/monster-energetico.jpg",
+            "Chopp Copo 400ml": "https://i.ibb.co/FqsH9Hk2/choop-copo.webp",
+            "Chopp Copo 500ml": "https://i.ibb.co/FqsH9Hk2/choop-copo.webp",
+            "Copão 700ml": "https://i.ibb.co/yFK0YTSg/copao.jpg",
+            "Gelo de Sabor (adicional)": "https://i.ibb.co/mVjkTy5g/gelo-de-sabor.jpg",
+            
+            // Mini Pizza
+            "Mini Pizza - Queijo": "https://i.ibb.co/60Frp6v6/pizza-queijo.jpg",
+            "Mini Pizza - Queijo e Milho": "https://i.ibb.co/5hRT6nYf/pizza-queijo-e-milho.jpg",
+            "Mini Pizza - Presunto e Queijo": "https://i.ibb.co/Q3mjnFFR/pizza-queijo-e-presunto.jpg",
+            "Mini Pizza - Pizza": "https://i.ibb.co/jPjxMwDn/mini-pizza-de-pizza.webp",
+            "Mini Pizza - Calabresa": "https://i.ibb.co/gLygMz5B/pizza-calabresa.jpg",
+            "Mini Pizza - Frango com Catupiry": "https://i.ibb.co/4wcKqZB2/mini-pizza-frango-catupiry.png",
+            "Mini Pizza - Chocolate M&M": "https://i.ibb.co/PGXqV8ML/pizza-chocolate-com-mem.webp",
+            
+            // Pastel
+            "Pastel - Queijo": "https://i.ibb.co/SwsmBcdy/pastel-de-queijo.jpg",
+            "Pastel - Pizza": "https://i.ibb.co/dJgPQLb2/pastel-de-pizza.png",
+            "Pastel - Queijo e Milho": "https://i.ibb.co/fzH1Jw0D/pastel-queijo-e-milho.avif",
+            "Pastel - Presunto e Queijo": "https://i.ibb.co/FbR9GY4x/pastel-presunto-e-queijo.jpg",
+            "Pastel - Maria": "https://i.ibb.co/GQY9Q4Xd/pastel-maria.jpg",
+            "Pastel - Calabresa": "https://i.ibb.co/c7Vv8HC/pastel-calabresa.jpg",
+            "Pastel - Ovo Maltine": "https://i.ibb.co/0jKcLTsZ/pastel-ovo-maltine.jpg",
+            "Pastel - Frango com Catupiry": "https://i.ibb.co/60GQyvTh/pastel-frango-catupiry.jpg",
+            
+            // Combo Kids
+            "Combo Kids": "https://i.ibb.co/5hf0bvYg/combo-kids.jpg",
+            
+            // Acompanhamentos
+            "Vinagrete": "https://i.ibb.co/TMdrJ7X6/vinagrete.avif",
+            "Mandioca Cozida com Bacon e Alho Frito": "https://i.ibb.co/84QTSmrv/mandioca-com-bacon-e-alho.jpg"
+        };
+        
+        // Função para obter URL da imagem do produto
+        function getProductImageUrl(productName) {
+            // Verifica se temos uma imagem específica para este produto
+            if (productImages[productName]) {
+                return productImages[productName];
+            }
+            
+            // Default placeholder
+            return "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80";
+        }
+        
+        // Dados do cardápio atualizado conforme instruções
+        const menuData = {
+            porcoes: [
+                { name: "Tiras de Frango Empanado 400g", price: "R$ 50,00", details: "Tiras crocantes de frango empanado e frito até dourar, servidas com molhos especiais e generosas fatias de limão", category: "Porções", image: getProductImageUrl("Tiras de Frango Empanado 400g") },
+                { name: "Filé de Tilápia 500g", price: "R$ 65,00", details: "Filé de tilápia empanado e frito até dourar com temperos especiais, servido com molhos e generosas fatias de limão", category: "Porções", image: getProductImageUrl("Filé de Tilápia 500g") },
+                { name: "Chips de Tilápia 400g", price: "R$ 48,00", details: "Tilápia em finas fatias, empanadas e fritas até dourar, servidas com molhos e generosas fatias de limão", category: "Porções", image: getProductImageUrl("Chips de Tilápia 400g") },
+                { name: "Tilápia com Provolone 400g", price: "R$ 65,00", details: "Tilápia empanada e frita até dourar, gratinada com queijo provolone derretido, servida com molhos e generosas fatias de limão", category: "Porções", image: getProductImageUrl("Tilápia com Provolone 400g") },
+                { name: "Costelinha de Pacu 500g", price: "R$ 65,00", details: "Costelinha de pacu empanada e frita até dourar, servida com molhos e generosas fatias de limão", category: "Porções", image: getProductImageUrl("Costelinha de Pacu 500g") },
+                { name: "Calabresa Acebolada 400g", price: "R$ 50,00", details: "Calabresa com cebola, acompanha pão, vinagrete, farofa e molhos", category: "Porções", image: getProductImageUrl("Calabresa Acebolada 400g") },
+                { name: "Tábua de Frios 650g", price: "R$ 65,00", details: "Presunto, queijo, queijo provolone, salame, ovos de codorna, azeitonas e tomate cereja", category: "Porções", image: getProductImageUrl("Tábua de Frios 650g") },
+                { name: "Fritas 500g", price: "R$ 36,00", details: "Porção generosa de batatas fritas crocantes", category: "Porções", image: getProductImageUrl("Fritas 500g") },
+                { name: "Fritas Bacon Cheddar 500g", price: "R$ 45,00", details: "Batatas fritas cobertas com bacon crocante e cheddar derretido", category: "Porções", image: getProductImageUrl("Fritas Bacon Cheddar 500g") }
+                // Salame de R$15,00 REMOVIDO conforme instrução
+            ],
+            tiraGosto: [
+                { name: "Amendoim (porção 1 xícara)", price: "R$ 8,00", details: "Amendoim torrado e salgado, tradicional tira-gosto", category: "Tira Gosto", image: getProductImageUrl("Amendoim (porção 1 xícara)") },
+                { name: "Ovos de Codorna (porção 1 xícara)", price: "R$ 15,00", details: "Ovos de codorna cozidos e temperados", category: "Tira Gosto", image: getProductImageUrl("Ovos de Codorna (porção 1 xícara)") }
+                // Salame REMOVIDO
+            ],
+            batataRecheada: [
+                { name: "Batata Recheada - Bolonhesa", price: "R$ 35,00", details: "Batata cozida com manteiga e requeijão, recheada com molho bolonhesa e queijo gratinado", category: "Batata Recheada", image: getProductImageUrl("Batata Recheada - Bolonhesa") },
+                { name: "Batata Recheada - Doritos", price: "R$ 35,00", details: "Batata cozida com manteiga e requeijão, recheada com queijo, bacon, catupiry e Doritos", category: "Batata Recheada", image: getProductImageUrl("Batata Recheada - Doritos") },
+                { name: "Batata Recheada - Brócolis com Queijo", price: "R$ 35,00", details: "Batata cozida com manteiga e requeijão, recheada com brócolis, queijo e catupiry", category: "Batata Recheada", image: getProductImageUrl("Batata Recheada - Brócolis com Queijo") },
+                { name: "Batata Recheada - Strogonoff de Frango", price: "R$ 35,00", details: "Batata cozida com manteiga e requeijão, recheada com strogonoff de frango cremoso", category: "Batata Recheada", image: getProductImageUrl("Batata Recheada - Strogonoff de Frango") },
+                { name: "Batata Recheada - Presunto e Queijo", price: "R$ 35,00", details: "Batata cozida com manteiga e requeijão, recheada com presunto e queijo derretido", category: "Batata Recheada", image: getProductImageUrl("Batata Recheada - Presunto e Queijo") },
+                { name: "Batata Recheada - Queijo", price: "R$ 35,00", details: "Batata cozida com manteiga e requeijão, recheada apenas com queijo derretido", category: "Batata Recheada", image: getProductImageUrl("Batata Recheada - Queijo") }
+            ],
+            espetos: [
+                { name: "Espeto de Carne", price: "R$ 10,00", details: "Espeto tradicional de carne bovina temperada, assado na churrasqueira", category: "Espetos Tradicionais", image: getProductImageUrl("Espeto de Carne") },
+                { name: "Espeto de Carne com Legumes", price: "R$ 10,00", details: "Carne intercalada com legumes grelhados, assado na churrasqueira", category: "Espetos Tradicionais", image: getProductImageUrl("Espeto de Carne com Legumes") },
+                { name: "Espeto de Frango", price: "R$ 10,00", details: "Espeto de frango temperado com ervas, assado na churrasqueira", category: "Espetos Tradicionais", image: getProductImageUrl("Espeto de Frango") },
+                { name: "Espeto de Kafta", price: "R$ 10,00", details: "Espeto de kafta (carne moída temperada), assado na churrasqueira", category: "Espetos Tradicionais", image: getProductImageUrl("Espeto de Kafta") },
+                { name: "Espeto de Linguiça", price: "R$ 10,00", details: "Espeto de linguiça toscana grelhada, assado na churrasqueira", category: "Espetos Tradicionais", image: getProductImageUrl("Espeto de Linguiça") },
+                { name: "Espeto de Pão de Alho", price: "R$ 10,00", details: "Pão de alho grelhado na churrasqueira, assado na churrasqueira", category: "Espetos Tradicionais", image: getProductImageUrl("Espeto de Pão de Alho") },
+                { name: "Espeto de Provolone à Milanesa", price: "R$ 14,00", details: "Queijo provolone empanado e frito no espeto, assado na churrasqueira", category: "Espetos Especiais", image: getProductImageUrl("Espeto de Provolone à Milanesa") },
+                { name: "Espeto Romeu e Julieta", price: "R$ 14,00", details: "Queijo, goiabada e bacon grelhados, assado na churrasqueira", category: "Espetos Especiais", image: getProductImageUrl("Espeto Romeu e Julieta") },
+                { name: "Espeto de Camarão", price: "R$ 14,00", details: "Camarões grelhados no espeto, assado na churrasqueira", category: "Espetos Especiais", image: getProductImageUrl("Espeto de Camarão") },
+                { name: "Espeto de Medalhão de Palmito", price: "R$ 14,00", details: "Medalhão de palmito com bacon, empanado e frito no espeto, assado na churrasqueira", category: "Espetos Especiais", image: getProductImageUrl("Espeto de Medalhão de Palmito") },
+                { name: "Espeto de Pão de Alho com Cheddar e Bacon", price: "R$ 14,00", details: "Pão de alho com cheddar e bacon crocante, assado na churrasqueira", category: "Espetos Especiais", image: getProductImageUrl("Espeto de Pão de Alho com Cheddar e Bacon") },
+                { name: "Espeto de Queijo Coalho", price: "R$ 14,00", details: "Queijo coalho grelhado na churrasqueira, assado na churrasqueira", category: "Espetos Especiais", image: getProductImageUrl("Espeto de Queijo Coalho") },
+                { name: "Espeto de Cupim com Queijo", price: "R$ 14,00", details: "Cupim com queijo coalho grelhado, assado na churrasqueira", category: "Espetos Especiais", image: getProductImageUrl("Espeto de Cupim com Queijo") }
+            ],
+            drinks: [
+                { name: "Batida de Vinho 500ml", price: "R$ 20,00", details: "Batida de vinho com leite condensado e morango", category: "Drinks", image: getProductImageUrl("Batida de Vinho 500ml") },
+                { name: "Batida sem Álcool 500ml", price: "R$ 20,00", details: "Batida de frutas tropicais sem álcool, com leite condensado. Escolha o sabor: limão, morango, maracujá ou abacaxi", category: "Drinks", image: getProductImageUrl("Batida sem Álcool 500ml") },
+                { name: "Batida de Cerveja 500ml", price: "R$ 25,00", details: "Batida com cerveja e frutas da estação, com leite condensado. Escolha o sabor: limão, morango, maracujá ou abacaxi", category: "Drinks", image: getProductImageUrl("Batida de Cerveja 500ml") },
+                { name: "Caipirinha de Cachaça 500ml", price: "R$ 22,00", details: "Caipirinha tradicional brasileira. Escolha o sabor: limão, morango, maracujá ou abacaxi", category: "Drinks", image: getProductImageUrl("Caipirinha de Cachaça 500ml") },
+                { name: "Caipirinha de Vodka 500ml", price: "R$ 25,00", details: "Caipirinha preparada com vodka premium. Escolha o sabor: limão, morango, maracujá ou abacaxi", category: "Drinks", image: getProductImageUrl("Caipirinha de Vodka 500ml") },
+                { name: "Caipirinha Cremosa de Cachaça 500ml", price: "R$ 23,00", details: "Caipirinha cremosa com leite condensado. Escolha o sabor: limão, morango, maracujá ou abacaxi", category: "Drinks", image: getProductImageUrl("Caipirinha Cremosa de Cachaça 500ml") },
+                { name: "Caipirinha Cremosa de Vodka 500ml", price: "R$ 26,00", details: "Caipirinha cremosa com vodka e leite condensado. Escolha o sabor: limão, morango, maracujá ou abacaxi", category: "Drinks", image: getProductImageUrl("Caipirinha Cremosa de Vodka 500ml") },
+                { name: "Saquerita 500ml", price: "R$ 25,00", details: "Escolha o sabor: limão, morango, maracujá ou abacaxi", category: "Drinks", image: getProductImageUrl("Saquerita 500ml") }
+            ],
+            bebidas: [
+                { name: "Brahma Lata 350ml", price: "R$ 8,00", details: "Cerveja Brahma lata", category: "Bebidas", image: getProductImageUrl("Brahma Lata 350ml") },
+                { name: "Amstel Lata 350ml", price: "R$ 8,00", details: "Cerveja Amstel lata", category: "Bebidas", image: getProductImageUrl("Amstel Lata 350ml") },
+                { name: "Boa Lata 350ml", price: "R$ 7,50", details: "Cerveja Boa lata", category: "Bebidas", image: getProductImageUrl("Boa Lata 350ml") },
+                { name: "Heineken Lata 350ml", price: "R$ 10,00", details: "Cerveja Heineken lata", category: "Bebidas", image: getProductImageUrl("Heineken Lata 350ml") },
+                { name: "Refrigerante Lata 350ml", price: "R$ 7,50", details: "Coca-Cola, Guaraná, Fanta ou Sprite", category: "Bebidas", image: getProductImageUrl("Refrigerante Lata 350ml") },
+                { name: "Suco Natural de Laranja 500ml", price: "R$ 15,00", details: "Suco natural de laranja fresco", category: "Bebidas", image: getProductImageUrl("Suco Natural de Laranja 500ml") },
+                { name: "Suco Natural de Maracujá 500ml", price: "R$ 15,00", details: "Suco natural de maracujá", category: "Bebidas", image: getProductImageUrl("Suco Natural de Maracujá 500ml") },
+                { name: "Água com ou sem gás 500ml", price: "R$ 3,50", details: "Água mineral 500ml", category: "Bebidas", image: getProductImageUrl("Água com ou sem gás 500ml") },
+                { name: "Energético Monster Lata", price: "R$ 15,00", details: "Energético Monster", category: "Bebidas", image: getProductImageUrl("Energético Monster Lata") },
+                { name: "Chopp Copo 400ml", price: "R$ 10,00", details: "Chopp artesanal gelado", category: "Bebidas", image: getProductImageUrl("Chopp Copo 400ml") },
+                { name: "Chopp Copo 500ml", price: "R$ 12,00", details: "Chopp artesanal gelado", category: "Bebidas", image: getProductImageUrl("Chopp Copo 500ml") },
+                { name: "Copão 700ml", price: "R$ 15,00", details: "Chopp artesanal copão", category: "Bebidas", image: getProductImageUrl("Copão 700ml") },
+                { name: "Gelo de Sabor (adicional)", price: "R$ 3,00", details: "Morango, melancia, maçã do amor, maçã verde, maracujá, coco", category: "Bebidas", image: getProductImageUrl("Gelo de Sabor (adicional)") }
+            ],
+            miniPizza: [
+                { name: "Mini Pizza - Queijo", price: "R$ 15,00", details: "Queijo e orégano", category: "Mini Pizza", image: getProductImageUrl("Mini Pizza - Queijo") },
+                { name: "Mini Pizza - Queijo e Milho", price: "R$ 15,00", details: "Queijo com milho", category: "Mini Pizza", image: getProductImageUrl("Mini Pizza - Queijo e Milho") },
+                { name: "Mini Pizza - Presunto e Queijo", price: "R$ 15,00", details: "Presunto e queijo", category: "Mini Pizza", image: getProductImageUrl("Mini Pizza - Presunto e Queijo") },
+                { name: "Mini Pizza - Pizza", price: "R$ 15,00", details: "Presunto, queijo, tomate e orégano", category: "Mini Pizza", image: getProductImageUrl("Mini Pizza - Pizza") },
+                { name: "Mini Pizza - Calabresa", price: "R$ 15,00", details: "Queijo, calabresa e cebola", category: "Mini Pizza", image: getProductImageUrl("Mini Pizza - Calabresa") },
+                { name: "Mini Pizza - Frango com Catupiry", price: "R$ 15,00", details: "Frango desfiado com catupiry", category: "Mini Pizza", image: getProductImageUrl("Mini Pizza - Frango com Catupiry") },
+                { name: "Mini Pizza - Chocolate M&M", price: "R$ 15,00", details: "Chocolate com M&M's", category: "Mini Pizza", image: getProductImageUrl("Mini Pizza - Chocolate M&M") }
+            ],
+            pastel: [
+                { name: "Pastel - Queijo", price: "R$ 15,00", details: "Queijo e orégano", category: "Pastel", image: getProductImageUrl("Pastel - Queijo") },
+                { name: "Pastel - Pizza", price: "R$ 15,00", details: "Presunto, queijo, tomate e orégano", category: "Pastel", image: getProductImageUrl("Pastel - Pizza") },
+                { name: "Pastel - Queijo e Milho", price: "R$ 15,00", details: "Queijo com milho", category: "Pastel", image: getProductImageUrl("Pastel - Queijo e Milho") },
+                { name: "Pastel - Presunto e Queijo", price: "R$ 15,00", details: "Presunto e queijo", category: "Pastel", image: getProductImageUrl("Pastel - Presunto e Queijo") },
+                { name: "Pastel - Maria", price: "R$ 15,00", details: "Queijo, milho, bacon e catupiry", category: "Pastel", image: getProductImageUrl("Pastel - Maria") },
+                { name: "Pastel - Calabresa", price: "R$ 15,00", details: "Calabresa moída", category: "Pastel", image: getProductImageUrl("Pastel - Calabresa") },
+                { name: "Pastel - Ovo Maltine", price: "R$ 15,00", details: "Creme de avelã com Ovomaltine", category: "Pastel", image: getProductImageUrl("Pastel - Ovo Maltine") },
+                { name: "Pastel - Frango com Catupiry", price: "R$ 15,00", details: "Frango desfiado com catupiry", category: "Pastel", image: getProductImageUrl("Pastel - Frango com Catupiry") }
+            ],
+            comboKids: [
+                { name: "Combo Kids", price: "R$ 35,00", details: "Refrigerante lata, mini pizza ou pastel (à escolha), batata 150g", category: "Combo Kids", image: getProductImageUrl("Combo Kids") }
+            ],
+            acompanhamentos: [
+                { name: "Vinagrete", price: "R$ 10,00", details: "Vinagrete caseiro com tomate, cebola e pimentão", category: "Acompanhamentos", image: getProductImageUrl("Vinagrete") },
+                { name: "Mandioca Cozida com Bacon e Alho Frito", price: "R$ 15,00", details: "Mandioca cozida com bacon crocante e alho frito", category: "Acompanhamentos", image: getProductImageUrl("Mandioca Cozida com Bacon e Alho Frito") }
+            ]
+        };
+
+        // Variáveis de controle do flipbook
+        let currentPage = 1;
+        const totalPages = 7;
+        let isDarkTheme = true; // Começar com tema escuro
+        
+        // Inicializar o cardápio
+        document.addEventListener('DOMContentLoaded', function() {
+            renderMenuItems();
+            createPageIndicators();
+            createCategoryMenu();
+            updateNavigation();
+            setupEventListeners();
+            setupSwipeEvents();
+            setupThemeToggle();
+            
+            // Iniciar com tema escuro
+            document.body.classList.add('dark-theme');
+            
+            // Detectar se é dispositivo móvel e ajustar interface
+            detectAndAdjustInterface();
+        });
+        
+        // Detectar dispositivo móvel e ajustar interface
+        function detectAndAdjustInterface() {
+            const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+            const isDesktop = window.innerWidth >= 768;
+            
+            if (isMobile) {
+                document.body.classList.add('mobile-device');
+            }
+            
+            if (isDesktop) {
+                document.body.classList.add('desktop-device');
+                // Ajustes específicos para desktop
+                adjustForDesktop();
+            }
+        }
+        
+        // Ajustes específicos para desktop
+        function adjustForDesktop() {
+            // Ajustar altura do flipbook container
+            const flipbookContainer = document.querySelector('.flipbook-container');
+            if (flipbookContainer) {
+                flipbookContainer.style.height = '600px';
+                flipbookContainer.style.minHeight = '600px';
+            }
+            
+            // Ajustar altura dos itens do menu
+            const menuItems = document.querySelectorAll('.menu-item');
+            menuItems.forEach(item => {
+                item.style.minHeight = '280px';
+            });
+            
+            // Ajustar altura das imagens
+            const itemImages = document.querySelectorAll('.item-image');
+            itemImages.forEach(image => {
+                image.style.height = '170px';
+            });
+        }
+        
+        // Criar menu de categorias rápido para mobile
+        function createCategoryMenu() {
+            const categoryMenu = document.getElementById('category-menu');
+            
+            const categories = [
+                { id: 1, name: "Capa" },
+                { id: 2, name: "Porções" },
+                { id: 3, name: "Batatas" },
+                { id: 4, name: "Espetos" },
+                { id: 5, name: "Drinks" },
+                { id: 6, name: "Pizzas" },
+                { id: 7, name: "Acomp." }
+            ];
+            
+            categories.forEach(category => {
+                const button = document.createElement('button');
+                button.className = 'category-btn';
+                if (category.id === currentPage) button.classList.add('active');
+                button.textContent = category.name;
+                button.dataset.page = category.id;
+                
+                button.addEventListener('click', function() {
+                    goToPage(parseInt(this.dataset.page));
+                    updateCategoryMenu(parseInt(this.dataset.page));
+                });
+                
+                categoryMenu.appendChild(button);
+            });
+        }
+        
+        // Atualizar menu de categorias
+        function updateCategoryMenu(page) {
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                if (parseInt(btn.dataset.page) === page) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+        }
+        
+        // Renderizar os itens do cardápio nas páginas
+        function renderMenuItems() {
+            // Página 2 - Porções e Tira Gosto
+            const portionsTiraGostoGrid = document.getElementById('portions-tira-gosto-grid');
+            
+            // Adicionar porções
+            menuData.porcoes.forEach(item => {
+                portionsTiraGostoGrid.appendChild(createMenuItemElement(item));
+            });
+            
+            // Adicionar tira gosto
+            menuData.tiraGosto.forEach(item => {
+                portionsTiraGostoGrid.appendChild(createMenuItemElement(item));
+            });
+            
+            // Página 3 - Batatas Recheadas
+            const batataRecheadaGrid = document.getElementById('batata-recheada-grid');
+            
+            // Adicionar batatas recheadas
+            menuData.batataRecheada.forEach(item => {
+                batataRecheadaGrid.appendChild(createMenuItemElement(item));
+            });
+            
+            // Página 4 - Espetos
+            const espetosGrid = document.getElementById('espetos-grid');
+            
+            // Adicionar espetos
+            menuData.espetos.forEach(item => {
+                espetosGrid.appendChild(createMenuItemElement(item));
+            });
+            
+            // Página 5 - Drinks e Bebidas
+            const drinksBebidasGrid = document.getElementById('drinks-bebidas-grid');
+            
+            // Adicionar drinks
+            menuData.drinks.forEach(item => {
+                drinksBebidasGrid.appendChild(createMenuItemElement(item));
+            });
+            
+            // Adicionar bebidas
+            menuData.bebidas.forEach(item => {
+                drinksBebidasGrid.appendChild(createMenuItemElement(item));
+            });
+            
+            // Página 6 - Mini Pizza, Pastel e Combo Kids
+            const pizzaPastelComboGrid = document.getElementById('pizza-pastel-combo-grid');
+            
+            // Adicionar combo kids primeiro
+            menuData.comboKids.forEach(item => {
+                pizzaPastelComboGrid.appendChild(createMenuItemElement(item));
+            });
+            
+            // Adicionar mini pizzas
+            menuData.miniPizza.forEach(item => {
+                pizzaPastelComboGrid.appendChild(createMenuItemElement(item));
+            });
+            
+            // Adicionar pasteis
+            menuData.pastel.forEach(item => {
+                pizzaPastelComboGrid.appendChild(createMenuItemElement(item));
+            });
+            
+            // Página 7 - Acompanhamentos
+            const acompanhamentosGrid = document.getElementById('acompanhamentos-grid');
+            
+            // Adicionar acompanhamentos
+            menuData.acompanhamentos.forEach(item => {
+                acompanhamentosGrid.appendChild(createMenuItemElement(item));
+            });
+        }
+        
+        // Criar elemento de item do menu
+        function createMenuItemElement(item) {
+            const itemElement = document.createElement('div');
+            itemElement.className = 'menu-item';
+            
+            itemElement.innerHTML = `
+                <div class="item-image">
+                    <img src="${item.image}" alt="${item.name}" onerror="this.src='https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'">
+                </div>
+                <div class="item-name">${item.name}</div>
+                <div class="item-details">${item.details}</div>
+                <div class="item-price">${item.price}</div>
+            `;
+            
+            // Adicionar evento de clique para mostrar detalhes
+            itemElement.addEventListener('click', function() {
+                showItemModal(item);
+            });
+            
+            return itemElement;
+        }
+        
+        // Mostrar modal com detalhes do item
+        function showItemModal(item) {
+            // Criar modal
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-color: rgba(0,0,0,0.8);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                z-index: 2000;
+                padding: 20px;
+            `;
+            
+            modal.innerHTML = `
+                <div style="
+                    background-color: var(--card-color);
+                    border-radius: 15px;
+                    padding: 20px;
+                    max-width: 500px;
+                    width: 100%;
+                    max-height: 90vh;
+                    overflow-y: auto;
+                    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+                    border: 2px solid var(--primary-gold);
+                ">
+                    <div style="
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        margin-bottom: 15px;
+                    ">
+                        <h3 style="
+                            color: var(--primary-gold);
+                            font-size: 1.3rem;
+                            margin: 0;
+                        ">${item.name}</h3>
+                        <button id="close-modal" style="
+                            background: none;
+                            border: none;
+                            color: var(--text-color);
+                            font-size: 1.5rem;
+                            cursor: pointer;
+                        ">×</button>
+                    </div>
+                    
+                    <div style="
+                        width: 100%;
+                        height: 200px;
+                        border-radius: 10px;
+                        overflow: hidden;
+                        margin-bottom: 15px;
+                    ">
+                        <img src="${item.image}" alt="${item.name}" style="
+                            width: 100%;
+                            height: 100%;
+                            object-fit: cover;
+                        " onerror="this.src='https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'">
+                    </div>
+                    
+                    <div style="margin-bottom: 15px;">
+                        <p style="
+                            color: var(--subtext-color);
+                            margin-bottom: 10px;
+                            line-height: 1.5;
+                        ">${item.details || "Detalhes não disponíveis"}</p>
+                        
+                        <div style="
+                            display: flex;
+                            justify-content: space-between;
+                            align-items: center;
+                            margin-top: 20px;
+                        ">
+                            <span style="
+                                color: var(--secondary-gold);
+                                font-weight: bold;
+                                font-size: 1.5rem;
+                            ">${item.price}</span>
+                            
+                            <span style="
+                                background-color: rgba(212, 175, 55, 0.2);
+                                color: var(--primary-gold);
+                                padding: 5px 10px;
+                                border-radius: 15px;
+                                font-size: 0.9rem;
+                            ">${item.category}</span>
+                        </div>
+                    </div>
+                    
+                    <div style="
+                        background-color: rgba(255, 107, 107, 0.1);
+                        color: #ff6b6b;
+                        padding: 10px;
+                        border-radius: 8px;
+                        margin-bottom: 15px;
+                        font-size: 0.85rem;
+                        text-align: center;
+                    ">
+                        <i class="fas fa-camera"></i> Imagem meramente ilustrativa
+                    </div>
+                    
+                    <button id="whatsapp-order" style="
+                        background: linear-gradient(to right, var(--primary-gold), var(--secondary-gold));
+                        color: #1a1a2e;
+                        border: none;
+                        padding: 12px 20px;
+                        border-radius: 50px;
+                        font-weight: bold;
+                        cursor: pointer;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        gap: 8px;
+                        width: 100%;
+                        margin-top: 10px;
+                        font-size: 1rem;
+                    ">
+                        <i class="fab fa-whatsapp"></i> Pedir via WhatsApp
+                    </button>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            // Fechar modal
+            document.getElementById('close-modal').addEventListener('click', function() {
+                document.body.removeChild(modal);
+            });
+            
+            // Fechar modal ao clicar fora
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    document.body.removeChild(modal);
+                }
+            });
+            
+            // Botão do WhatsApp no modal
+            document.getElementById('whatsapp-order').addEventListener('click', function() {
+                const message = `Olá! Gostaria de pedir: ${item.name} - ${item.price}`;
+                const whatsappUrl = `https://wa.me/5511999999999?text=${encodeURIComponent(message)}`;
+                window.open(whatsappUrl, '_blank');
+            });
+        }
+        
+        // Criar indicadores de página
+        function createPageIndicators() {
+            const indicatorsContainer = document.getElementById('page-indicators');
+            
+            for (let i = 1; i <= totalPages; i++) {
+                const indicator = document.createElement('div');
+                indicator.className = 'page-indicator';
+                if (i === currentPage) indicator.classList.add('active');
+                indicator.dataset.page = i;
+                
+                indicator.addEventListener('click', function() {
+                    goToPage(parseInt(this.dataset.page));
+                });
+                
+                indicatorsContainer.appendChild(indicator);
+            }
+        }
+        
+        // Configurar alternância de tema
+        function setupThemeToggle() {
+            const themeToggle = document.getElementById('theme-toggle');
+            const themeTransition = document.getElementById('theme-transition');
+            
+            themeToggle.addEventListener('click', function() {
+                isDarkTheme = !isDarkTheme;
+                
+                // Efeito visual de transição
+                themeTransition.classList.remove('sunrise', 'sunset');
+                themeTransition.classList.add(isDarkTheme ? 'sunset' : 'sunrise');
+                themeTransition.style.opacity = '0.8';
+                
+                setTimeout(() => {
+                    themeTransition.style.opacity = '0';
+                }, 1000);
+                
+                // Aplicar tema
+                if (isDarkTheme) {
+                    document.body.classList.remove('light-theme');
+                    document.body.classList.add('dark-theme');
+                    themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+                    themeToggle.title = "Alternar para tema claro (Amanhecer)";
+                } else {
+                    document.body.classList.remove('dark-theme');
+                    document.body.classList.add('light-theme');
+                    themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+                    themeToggle.title = "Alternar para tema escuro (Anoitecer)";
+                }
+            });
+        }
+        
+        // Configurar event listeners
+        function setupEventListeners() {
+            // Botões de navegação
+            document.getElementById('prev-btn').addEventListener('click', prevPage);
+            document.getElementById('next-btn').addEventListener('click', nextPage);
+            
+            // Botão do WhatsApp principal
+            document.getElementById('whatsapp-btn').addEventListener('click', function() {
+                const whatsappUrl = 'https://wa.me/5511999999999?text=Olá! Gostaria de fazer um pedido.';
+                window.open(whatsappUrl, '_blank');
+            });
+            
+            // Teclado
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'ArrowLeft') prevPage();
+                if (e.key === 'ArrowRight') nextPage();
+                if (e.key === 'Escape') {
+                    // Fechar qualquer modal aberto
+                    const modals = document.querySelectorAll('[style*="position: fixed"][style*="z-index: 2000"]');
+                    modals.forEach(modal => document.body.removeChild(modal));
+                }
+            });
+        }
+        
+        // Configurar eventos de swipe para mobile
+        function setupSwipeEvents() {
+            const flipbook = document.getElementById('flipbook');
+            let touchStartX = 0;
+            let touchEndX = 0;
+            let touchStartY = 0;
+            let touchEndY = 0;
+            
+            flipbook.addEventListener('touchstart', function(e) {
+                touchStartX = e.changedTouches[0].screenX;
+                touchStartY = e.changedTouches[0].screenY;
+            }, { passive: true });
+            
+            flipbook.addEventListener('touchend', function(e) {
+                touchEndX = e.changedTouches[0].screenX;
+                touchEndY = e.changedTouches[0].screenY;
+                handleSwipe();
+            }, { passive: true });
+            
+            function handleSwipe() {
+                const minSwipeDistance = 50;
+                const xDistance = touchEndX - touchStartX;
+                const yDistance = Math.abs(touchEndY - touchStartY);
+                
+                if (Math.abs(xDistance) > yDistance && Math.abs(xDistance) > minSwipeDistance) {
+                    if (xDistance > 0) {
+                        prevPage();
+                    } else {
+                        nextPage();
+                    }
+                }
+            }
+        }
+        
+        // Navegar para a página anterior
+        function prevPage() {
+            if (currentPage > 1) {
+                goToPage(currentPage - 1);
+            }
+        }
+        
+        // Navegar para a próxima página
+        function nextPage() {
+            if (currentPage < totalPages) {
+                goToPage(currentPage + 1);
+            }
+        }
+        
+        // Ir para uma página específica
+        function goToPage(pageNumber) {
+            // Atualizar a página atual
+            document.getElementById(`page${currentPage}`).classList.remove('active');
+            document.getElementById(`page${pageNumber}`).classList.add('active');
+            
+            // Atualizar indicadores
+            document.querySelectorAll('.page-indicator').forEach((indicator, index) => {
+                if (index + 1 === pageNumber) {
+                    indicator.classList.add('active');
+                } else {
+                    indicator.classList.remove('active');
+                }
+            });
+            
+            // Atualizar menu de categorias
+            updateCategoryMenu(pageNumber);
+            
+            currentPage = pageNumber;
+            updateNavigation();
+            
+            // Efeito de virada de página
+            const flipbook = document.getElementById('flipbook');
+            flipbook.style.transform = `translateX(${(pageNumber - currentPage) * 5}px)`;
+            
+            setTimeout(() => {
+                flipbook.style.transform = 'translateX(0)';
+            }, 300);
+            
+            // Scroll suave para o topo
+            document.querySelector('.flipbook-container').scrollIntoView({ 
+                behavior: 'smooth',
+                block: 'nearest'
+            });
+        }
+        
+        // Atualizar estado dos botões de navegação
+        function updateNavigation() {
+            document.getElementById('prev-btn').disabled = currentPage === 1;
+            document.getElementById('next-btn').disabled = currentPage === totalPages;
+        }
+    </script>
+</body>
+</html>
